@@ -159,6 +159,15 @@ class UserResourceAuthenticatedTest extends ResourceTest {
         Assertions.assertEquals("Captain BlackBeard", json.getString("fullname"));
         Assertions.assertEquals("blackbeard@example.com", json.getString("email"));
 
+        // Verify that the updated full name is also returned by the profile read endpoint.
+        final Response getSelfResponse = jersey.target(V1_USER + "/self")
+                .request()
+                .header("Authorization", "Bearer " + sessionToken)
+                .get(Response.class);
+        assertThat(getSelfResponse.getStatus()).isEqualTo(200);
+        final JsonObject selfJson = parseJsonObject(getSelfResponse);
+        assertThat(selfJson.getString("fullname")).isEqualTo("Captain BlackBeard");
+
         final Response otherSessionResponse = jersey.target(V1_USER + "/self")
                 .request()
                 .header("Authorization", "Bearer " + otherToken)
